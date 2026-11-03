@@ -1,7 +1,7 @@
 import axios from "axios";
 
 const API = axios.create({
-  baseURL: "https://financial-manager-back-production.up.railway.app/",
+  baseURL: "https://financial-manager-back.onrender.com/",
 });
 
 API.interceptors.request.use((config) => {
