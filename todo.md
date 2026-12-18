@@ -9,8 +9,8 @@ Este documento detalha o plano de ação técnico para o **Financial Manager** (
 > **Objetivo:** Corrigir incompatibilidades atuais entre o front e o back antes de expandir novas telas.
 
 - **Variáveis de Ambiente e TypeScript**
-  - [ ] Substituir a `baseURL` fixa em `src/services/api.js` por `import.meta.env.VITE_API_URL` (apontando para `http://localhost:3000` em dev e Render em prod) e migrar `api.js` para `api.ts`.
-  - [ ] Criar tipagens centralizadas (`src/types/`) espelhando os modelos do Prisma (`User`, `Account`, `CreditCard`, `Invoice`, `Expense`, `Investment`, `Signature`, `Category`, `Budget` e `PaginatedResponse<T>`).
+  - [x] Substituir a `baseURL` fixa em `src/services/api.js` por `import.meta.env.VITE_API_URL` (apontando para `http://localhost:3000` em dev e Render em prod) e migrar `api.js` para `api.ts`.
+  - [x] Criar tipagens centralizadas (`src/types/`) espelhando os modelos do Prisma (`User`, `Account`, `CreditCard`, `Invoice`, `Expense`, `Investment`, `Signature`, `Category`, `Budget` e `PaginatedResponse<T>`).
 
 - **Correções de Payload e Resposta nas Telas Existentes**
   - [ ] **Paginação (`{ data, meta }`):** Ajustar `GastosPage`, `InvestmentsPage` e `AssinaturasPage` para ler `response.data.data` e `response.data.meta` (hoje quebram tentando dar `.reduce()` e `.map()` no objeto paginado).
