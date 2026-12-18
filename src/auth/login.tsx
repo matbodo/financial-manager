@@ -1,7 +1,14 @@
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { FaUser, FaLock, FaExclamationTriangle } from 'react-icons/fa';
 import API from '../services/api';
+import type { User } from '../types';
+
+interface AuthResponse {
+    token: string;
+    refreshToken?: string;
+    user: User;
+}
 
 export function LoginPage() {
     const [email, setEmail] = useState('');
@@ -9,23 +16,33 @@ export function LoginPage() {
     const [rememberMe, setRememberMe] = useState(false);
     const navigate = useNavigate();
 
-    const handleSubmit = async (e) => {
+    const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
 
         try {
-            const response = await API.post('/login', {
+            const response = await API.post<AuthResponse>('/login', {
                 email,
-                password
+                password,
             });
 
+            const { token, refreshToken, user } = response.data;
             const storage = rememberMe ? localStorage : sessionStorage;
-            storage.setItem('token', response.data.token);
-            storage.setItem('user', JSON.stringify(response.data.user));
+            const otherStorage = rememberMe ? sessionStorage : localStorage;
+
+            otherStorage.removeItem('token');
+            otherStorage.removeItem('refreshToken');
+            otherStorage.removeItem('user');
+
+            storage.setItem('token', token);
+            storage.setItem('user', JSON.stringify(user));
+
+            if (refreshToken) {
+                storage.setItem('refreshToken', refreshToken);
+            }
 
             navigate('/home');
-
         } catch (error) {
-            alert('Email ou senha incorretos. ');
+            alert('Email ou senha incorretos.');
         }
     };
 
@@ -49,6 +66,7 @@ export function LoginPage() {
                         <input
                             type="email"
                             placeholder="E-mail"
+                            value={email}
                             className="h-12 w-full rounded-xl border border-gray-200 bg-gray-50 px-4 pr-11 text-gray-900 placeholder:text-gray-400 transition focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-100"
                             onChange={(e) => setEmail(e.target.value)}
                         />
@@ -59,6 +77,7 @@ export function LoginPage() {
                         <input
                             type="password"
                             placeholder="Senha"
+                            value={password}
                             className="h-12 w-full rounded-xl border border-gray-200 bg-gray-50 px-4 pr-11 text-gray-900 placeholder:text-gray-400 transition focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-100"
                             onChange={(e) => setPassword(e.target.value)}
                         />
@@ -71,10 +90,13 @@ export function LoginPage() {
                                 type="checkbox"
                                 checked={rememberMe}
                                 onChange={(e) => setRememberMe(e.target.checked)}
-                                className="h-4 w-4 rounded border-gray-300 text-emerald-600 accent-emerald-600" />
+                                className="h-4 w-4 rounded border-gray-300 text-emerald-600 accent-emerald-600"
+                            />
                             Lembre de mim
                         </label>
-                        <a href="#" className="font-medium text-emerald-700 transition hover:text-emerald-800">Esqueci minha senha</a>
+                        <Link to="/forgot-password" className="font-medium text-emerald-700 transition hover:text-emerald-800">
+                            Esqueci minha senha
+                        </Link>
                     </div>
 
                     <button
@@ -85,7 +107,7 @@ export function LoginPage() {
                     </button>
 
                     <div className="text-center text-sm text-gray-600">
-                        Não tem uma conta? {' '}
+                        Não tem uma conta?{' '}
                         <Link
                             to="/register"
                             className="font-semibold text-emerald-700 transition hover:text-emerald-800"
@@ -96,5 +118,5 @@ export function LoginPage() {
                 </form>
             </div>
         </div>
-    )
+    );
 }

@@ -13,10 +13,10 @@ Este documento detalha o plano de ação técnico para o **Financial Manager** (
   - [x] Criar tipagens centralizadas (`src/types/`) espelhando os modelos do Prisma (`User`, `Account`, `CreditCard`, `Invoice`, `Expense`, `Investment`, `Signature`, `Category`, `Budget` e `PaginatedResponse<T>`).
 
 - **Correções de Payload e Resposta nas Telas Existentes**
-  - [ ] **Paginação (`{ data, meta }`):** Ajustar `GastosPage`, `InvestmentsPage` e `AssinaturasPage` para ler `response.data.data` e `response.data.meta` (hoje quebram tentando dar `.reduce()` e `.map()` no objeto paginado).
-  - [ ] **Dashboard (`HomePage`):** Mapear corretamente o retorno de `GET /resumo` (`signature`, `investment`, `expense`, `totalGeral`, `income`).
-  - [ ] **Assinaturas (`AssinaturasPage`):** Enviar `billing_day` (snake_case) em vez de `billingDay` no `POST /assinaturas` e exibir `signature.active`.
-  - [ ] **Investimentos (`InvestmentsPage`):** Remover o campo inexistente `billingDay` do formulário, enviar `date` em ISO string (`new Date().toISOString()`) e corrigir a exibição da data do card (atualmente renderizando `formatCurrency(investment.date)`).
+  - [x] **Paginação (`{ data, meta }`):** Ajustar `GastosPage`, `InvestmentsPage` e `AssinaturasPage` para ler `response.data.data` e `response.data.meta` (hoje quebram tentando dar `.reduce()` e `.map()` no objeto paginado).
+  - [x] **Dashboard (`HomePage`):** Mapear corretamente o retorno de `GET /resumo` (`signature`, `investment`, `expense`, `totalGeral`, `income`).
+  - [x] **Assinaturas (`AssinaturasPage`):** Enviar `billing_day` (snake_case) em vez de `billingDay` no `POST /assinaturas` e exibir `signature.active`.
+  - [x] **Investimentos (`InvestmentsPage`):** Remover o campo inexistente `billingDay` do formulário, enviar `date` em ISO string (`new Date().toISOString()`) e corrigir a exibição da data do card (atualmente renderizando `formatCurrency(investment.date)`).
 
 ---
 

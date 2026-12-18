@@ -1,8 +1,14 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useState } from 'react';
+import { useNavigate, Link } from 'react-router-dom';
 import { FaUser, FaLock, FaMailBulk, FaExclamationTriangle } from 'react-icons/fa';
-import { Link } from 'react-router-dom';
 import API from '../services/api';
+import type { User } from '../types';
+
+interface AuthResponse {
+    token: string;
+    refreshToken?: string;
+    user: User;
+}
 
 export function RegisterPage() {
     const [name, setName] = useState('');
@@ -11,21 +17,32 @@ export function RegisterPage() {
     const [rememberMe, setRememberMe] = useState(false);
     const navigate = useNavigate();
 
-
-    const handleSubmit = async (e) => {
+    const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
 
         try {
-            const response = await API.post('/register', {
+            const response = await API.post<AuthResponse>('/register', {
                 name,
                 email,
-                password
+                password,
             });
-            const storage = rememberMe ? localStorage : sessionStorage;
-            storage.setItem('token', response.data.token);
-            storage.setItem('user', JSON.stringify(response.data.user));
-            navigate('/home');
 
+            const { token, refreshToken, user } = response.data;
+            const storage = rememberMe ? localStorage : sessionStorage;
+            const otherStorage = rememberMe ? sessionStorage : localStorage;
+
+            otherStorage.removeItem('token');
+            otherStorage.removeItem('refreshToken');
+            otherStorage.removeItem('user');
+
+            storage.setItem('token', token);
+            storage.setItem('user', JSON.stringify(user));
+
+            if (refreshToken) {
+                storage.setItem('refreshToken', refreshToken);
+            }
+
+            navigate('/home');
         } catch (error) {
             alert('Erro ao registrar usuário. Verifique os dados e tente novamente.');
         }
@@ -48,11 +65,11 @@ export function RegisterPage() {
                         </p>
                     </div>
 
-
                     <div className="relative">
                         <input
                             type="text"
                             placeholder="Nome"
+                            value={name}
                             className="h-12 w-full rounded-xl border border-gray-200 bg-gray-50 px-4 pr-11 text-gray-900 placeholder:text-gray-400 transition focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-100"
                             onChange={(e) => setName(e.target.value)}
                         />
@@ -63,6 +80,7 @@ export function RegisterPage() {
                         <input
                             type="email"
                             placeholder="Email"
+                            value={email}
                             className="h-12 w-full rounded-xl border border-gray-200 bg-gray-50 px-4 pr-11 text-gray-900 placeholder:text-gray-400 transition focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-100"
                             onChange={(e) => setEmail(e.target.value)}
                         />
@@ -73,6 +91,7 @@ export function RegisterPage() {
                         <input
                             type="password"
                             placeholder="Senha"
+                            value={password}
                             className="h-12 w-full rounded-xl border border-gray-200 bg-gray-50 px-4 pr-11 text-gray-900 placeholder:text-gray-400 transition focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-100"
                             onChange={(e) => setPassword(e.target.value)}
                         />
@@ -99,7 +118,7 @@ export function RegisterPage() {
                     </button>
 
                     <div className="text-center text-sm text-gray-600">
-                        Já tem uma conta? {' '}
+                        Já tem uma conta?{' '}
                         <Link
                             to="/login"
                             className="font-semibold text-emerald-700 transition hover:text-emerald-800"
@@ -110,5 +129,5 @@ export function RegisterPage() {
                 </form>
             </div>
         </div>
-    )
+    );
 }
