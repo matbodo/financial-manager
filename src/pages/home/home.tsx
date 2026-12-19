@@ -39,15 +39,29 @@ export function HomePage() {
         }
     }
 
-    const handleLogout = () => {
+    const handleLogout = async () => {
+    const refreshToken =
+        localStorage.getItem('refreshToken') ||
+        sessionStorage.getItem('refreshToken');
+
+    try {
+        if (refreshToken) {
+            await API.post('/logout', { refreshToken });
+        }
+    } catch (error) {
+        console.error('Erro ao revogar sessão no servidor:', error);
+    } finally {
         localStorage.removeItem('user');
         localStorage.removeItem('token');
+        localStorage.removeItem('refreshToken');
         sessionStorage.removeItem('user');
         sessionStorage.removeItem('token');
+        sessionStorage.removeItem('refreshToken');
 
         setLogoutDialogOpen(false);
         navigate('/login');
     }
+};
 
     const handleOpenLogout = () => [
         setLogoutDialogOpen(true)
