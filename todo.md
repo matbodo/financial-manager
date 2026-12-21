@@ -26,9 +26,9 @@ Este documento detalha o plano de ação técnico para o **Financial Manager** (
 
 - **Interceptors do Axios & Gestão de Sessão**
   - [x] Redirecionar para `/login` ao receber `401 Unauthorized` em rotas privadas.
-  - [ ] Salvar também o `refreshToken` no storage durante `/login` e `/register`.
-  - [ ] Implementar fila/interceptor de renovação automática via `POST /refresh-token` ao receber `401` (atualizando ambos `token` e `refreshToken` devido à rotação no backend).
-  - [ ] Chamar `POST /logout` enviando `{ refreshToken }` antes de limpar o storage ao sair do sistema.
+  - [x] Salvar também o `refreshToken` no storage durante `/login` e `/register`.
+  - [x] Implementar fila/interceptor de renovação automática via `POST /refresh-token` ao receber `401` (atualizando ambos `token` e `refreshToken` devido à rotação no backend).
+  - [x] Chamar `POST /logout` enviando `{ refreshToken }` antes de limpar o storage ao sair do sistema.
 
 - **Recuperação de Senha**
   - [ ] Criar página `/forgot-password` conectada a `POST /forgot-password` e vincular o link _"Esqueci minha senha"_ da tela de login.

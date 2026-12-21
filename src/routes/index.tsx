@@ -6,6 +6,8 @@ import { HomePage } from "../pages/home/home";
 import { AssinaturasPage } from "../pages/signatures/index";
 import { GastosPage } from "../pages/expenses/index";
 import { InvestmentsPage } from "../pages/investments/index";
+import { ForgotPasswordPage } from '../auth/forgotPassword';
+import { ResetPasswordPage } from '../auth/resetPassword';
 
 const Private = ({ Item }) => {
     const signed = localStorage.getItem('token') || sessionStorage.getItem('token');
@@ -18,6 +20,8 @@ export function RoutesPage() {
         <Routes>
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
+            <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+            <Route path="/reset-password" element={<ResetPasswordPage />} />
             <Route path="/home" element={<Private Item={HomePage} />} />
             <Route path="/assinaturas" element={<Private Item={AssinaturasPage} />} />
             <Route path="/gastos" element={<Private Item={GastosPage} />} />
