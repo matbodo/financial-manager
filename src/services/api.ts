@@ -101,7 +101,7 @@ api.interceptors.response.use(
     }
 
     if (!isRefreshing) {
-      return new Promise<String>((resolve, reject) => {
+      return new Promise<string>((resolve, reject) => {
         failedQueue.push({ resolve, reject });
       })
         .then((newToken) => {

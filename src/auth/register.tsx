@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
-import { FaUser, FaLock, FaMailBulk, FaExclamationTriangle } from 'react-icons/fa';
 import API from '../services/api';
+import { FaUser, FaLock, FaMailBulk, FaExclamationTriangle } from 'react-icons/fa';
+import { useNavigate, Link } from 'react-router-dom';
+import { notifyApiError } from '../utils/toastError';
 import type { User } from '../types';
 
 interface AuthResponse {
@@ -44,7 +45,7 @@ export function RegisterPage() {
 
             navigate('/home');
         } catch (error) {
-            alert('Erro ao registrar usuário. Verifique os dados e tente novamente.');
+            notifyApiError(error, 'Erro ao criar conta.');
         }
     };
 

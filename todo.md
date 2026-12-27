@@ -31,8 +31,8 @@ Este documento detalha o plano de ação técnico para o **Financial Manager** (
   - [x] Chamar `POST /logout` enviando `{ refreshToken }` antes de limpar o storage ao sair do sistema.
 
 - **Recuperação de Senha**
-  - [ ] Criar página `/forgot-password` conectada a `POST /forgot-password` e vincular o link _"Esqueci minha senha"_ da tela de login.
-  - [ ] Criar página `/reset-password` lendo `?token=...` da URL e enviando `{ token, password }` para `POST /reset-password`.
+  - [X] Criar página `/forgot-password` conectada a `POST /forgot-password` e vincular o link _"Esqueci minha senha"_ da tela de login.
+  - [X] Criar página `/reset-password` lendo `?token=...` da URL e enviando `{ token, password }` para `POST /reset-password`.
 
 - **Notificações (Toasts), Loaders e Validação**
   - [ ] Integrar biblioteca de toasts (`sonner` ou `react-hot-toast`) exibindo mensagens de sucesso e o `message` / `errors` retornados pela API.

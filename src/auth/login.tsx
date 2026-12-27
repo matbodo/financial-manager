@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
-import { FaUser, FaLock, FaExclamationTriangle } from 'react-icons/fa';
 import API from '../services/api';
+import { FaUser, FaLock, FaExclamationTriangle } from 'react-icons/fa';
+import { useNavigate, Link } from 'react-router-dom';
+import { notifyApiError } from '../utils/toastError';
 import type { User } from '../types';
 
 interface AuthResponse {
@@ -14,10 +15,12 @@ export function LoginPage() {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [rememberMe, setRememberMe] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
     const navigate = useNavigate();
 
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
+        setIsLoading(true);
 
         try {
             const response = await API.post<AuthResponse>('/login', {
@@ -42,7 +45,9 @@ export function LoginPage() {
 
             navigate('/home');
         } catch (error) {
-            alert('Email ou senha incorretos.');
+            notifyApiError(error, 'Email ou senha incorretos.');
+        } finally {
+            setIsLoading(false);
         }
     };
 
@@ -100,10 +105,11 @@ export function LoginPage() {
                     </div>
 
                     <button
-                        className="h-12 w-full rounded-xl bg-emerald-600 px-5 text-base font-semibold text-white shadow-sm transition hover:bg-emerald-700 active:scale-[0.99]"
+                        className="h-12 w-full rounded-xl bg-emerald-600 px-5 text-base font-semibold text-white shadow-sm transition hover:bg-emerald-700 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-70"
                         type="submit"
+                        disabled={isLoading}
                     >
-                        Entrar
+                        {isLoading ? 'Entrando...' : 'Entrar'}
                     </button>
 
                     <div className="text-center text-sm text-gray-600">

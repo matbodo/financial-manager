@@ -22,11 +22,13 @@ export function ForgotPasswordPage() {
             setIsLoading(true);
             await API.post('/forgot-password', { email: email.trim() });
             setSent(true);
-        } catch (error: any) {
-            setErrorMessage(
+        } catch (error: unknown) {
+            if (axios.isAxiosError(error)) {
+                setErrorMessage(
                 error?.response?.data?.message ||
                     'Não foi possível enviar o e-mail de recuperação. Tente novamente.'
             );
+            }
         } finally {
             setIsLoading(false);
         }

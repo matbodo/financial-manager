@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { FaLock, FaCheckCircle, FaExclamationTriangle } from 'react-icons/fa';
 import API from '../services/api';
+import { FaLock, FaCheckCircle, FaExclamationTriangle } from 'react-icons/fa';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 
 export function ResetPasswordPage() {
     const [searchParams] = useSearchParams();
@@ -38,11 +38,14 @@ export function ResetPasswordPage() {
             await API.post('/reset-password', { token, password });
             setSuccess(true);
             setTimeout(() => navigate('/login'), 2500);
-        } catch (error: any) {
-            setErrorMessage(
-                error?.response?.data?.message ||
-                    'Link inválido ou expirado. Solicite uma nova recuperação de senha.'
-            );
+        } catch (err) {
+            const fallback = 'Link inválido ou expirado. Solicite uma nova recuperação de senha.';
+            const message = axios.isAxiosError(err)
+                ? err.response?.data?.message || fallback
+                : fallback;
+
+            setErrorMessage(message);
+            toast.error(message); 
         } finally {
             setIsLoading(false);
         }

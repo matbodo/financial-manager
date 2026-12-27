@@ -1,9 +1,10 @@
 import React from 'react';
-import { useNavigate } from 'react-router-dom';
-import { useState, useEffect } from 'react';
-import { FaCheck, FaSignOutAlt } from 'react-icons/fa';
-import { ConfirmDialog } from '../../molecules/confirmDialog';
 import API from '../../services/api';
+import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { FaCheck, FaSignOutAlt } from 'react-icons/fa';
+import { notifyApiError } from '../../utils/toastError'; // ajuste o nível de pasta se necessário
+import { ConfirmDialog } from '../../molecules/confirmDialog';
 
 export function HomePage() {
     const navigate = useNavigate();
@@ -35,7 +36,7 @@ export function HomePage() {
 
             setIncome(String(response.data.income));
         } catch (error) {
-            alert('Erro ao salvar renda.')
+            notifyApiError(error, 'Erro ao carregar os dados.');
         }
     }
 
@@ -81,7 +82,7 @@ export function HomePage() {
         }
 
         totalResponse();
-    }, [])
+    }, [user]);
 
     return (
         <>
