@@ -1,52 +1,74 @@
-import React, { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { expenseSchema, type ExpenseFormData } from '../../schemas/expense.schema';
 
 interface ExpenseFormProps {
-    onSave: (data: { name: string; value: number }) => Promise<void>;
+    onSave: (data: ExpenseFormData) => Promise<void>;
     onCancel: () => void;
     isSaving: boolean;
 }
 
 export function ExpenseForm({ onSave, onCancel, isSaving }: ExpenseFormProps) {
-    const [name, setName] = useState('');
-    const [value, setValue] = useState('');
+    const {
+        register,
+        handleSubmit,
+        reset,
+        formState: { errors },
+    } = useForm<ExpenseFormData>({
+        resolver: zodResolver(expenseSchema),
+        defaultValues: {
+            name: '',
+            value: undefined,
+        },
+    });
 
-    const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-        e.preventDefault();
-        if (!name.trim() || !value || Number(value) <= 0) return;
-
-        await onSave({ name: name.trim(), value: Number(value) });
-        setName('');
-        setValue('');
+    const onSubmit = async (data: ExpenseFormData) => {
+        await onSave(data);
+        reset();
     };
 
     return (
         <form
-            onSubmit={handleSubmit}
+            onSubmit={handleSubmit(onSubmit)}
+            noValidate
             className="mt-4 flex w-full flex-col items-center justify-center rounded-2xl border border-emerald-900 bg-emerald-50 p-6 shadow-sm animate-[formIn_180ms_ease-out]"
         >
             <div className="w-full space-y-4">
-                <input
-                    type="text"
-                    placeholder="Nome do gasto"
-                    className="h-12 w-full rounded-xl border border-emerald-700 bg-gray-50 px-4 text-gray-900 placeholder:text-gray-400 transition focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-100"
-                    onChange={(e) => setName(e.target.value)}
-                    value={name}
-                    disabled={isSaving}
-                />
-                <input
-                    type="number"
-                    step="0.01"
-                    min="0.01"
-                    placeholder="Valor"
-                    className="h-12 w-full rounded-xl border border-emerald-700 bg-gray-50 px-4 text-gray-900 placeholder:text-gray-400 transition focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-100"
-                    onChange={(e) => setValue(e.target.value)}
-                    value={value}
-                    disabled={isSaving}
-                />
+                <div>
+                    <input
+                        type="text"
+                        placeholder="Nome do gasto"
+                        disabled={isSaving}
+                        {...register('name')}
+                        className="h-12 w-full rounded-xl border border-emerald-700 bg-gray-50 px-4 text-gray-900 placeholder:text-gray-400 transition focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-100 disabled:opacity-60"
+                    />
+                    {errors.name && (
+                        <p className="mt-1.5 text-xs font-medium text-red-600">
+                            {errors.name.message}
+                        </p>
+                    )}
+                </div>
+
+                <div>
+                    <input
+                        type="number"
+                        step="0.01"
+                        min="0.01"
+                        placeholder="Valor"
+                        disabled={isSaving}
+                        {...register('value')}
+                        className="h-12 w-full rounded-xl border border-emerald-700 bg-gray-50 px-4 text-gray-900 placeholder:text-gray-400 transition focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-100 disabled:opacity-60"
+                    />
+                    {errors.value && (
+                        <p className="mt-1.5 text-xs font-medium text-red-600">
+                            {errors.value.message}
+                        </p>
+                    )}
+                </div>
 
                 <button
                     type="submit"
-                    disabled={isSaving || !name.trim() || !value}
+                    disabled={isSaving}
                     className="h-12 w-full rounded-xl bg-emerald-600 px-5 text-base font-semibold text-white shadow-sm transition hover:bg-emerald-700 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
                 >
                     {isSaving ? 'SALVANDO...' : '+ ADICIONAR GASTO'}
