@@ -3,9 +3,9 @@ import { Fragment } from "react";
 import { LoginPage } from "../auth/login";
 import { RegisterPage } from "../auth/register";
 import { HomePage } from "../pages/home/home";
-import { AssinaturasPage } from "../pages/signatures/index";
-import { GastosPage } from "../pages/expenses/index";
-import { InvestmentsPage } from "../pages/investments/index";
+import { AssinaturasPage } from "../pages/signatures/Signatures";
+import { GastosPage } from "../pages/expenses/Expenses";
+import { InvestmentsPage } from "../pages/investments/Investments";
 import { ForgotPasswordPage } from '../auth/forgotPassword';
 import { ResetPasswordPage } from '../auth/resetPassword';
 
