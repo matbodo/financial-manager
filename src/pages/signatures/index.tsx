@@ -2,15 +2,9 @@ import type { Signature, PaginatedResponse, PaginationMeta } from '../../types';
 import React, { useState, useEffect, useCallback } from 'react';
 import API from '../../services/api';
 import { ConfirmDialog } from '../../molecules/confirmDialog';
+import { formatCurrency } from '../../utils/formatCurrency';
 import { FaTrash, FaArrowLeft } from 'react-icons/fa';
 import { useNavigate } from 'react-router-dom';
-
-const formatCurrency = (value: number | string) => {
-    return Number(value).toLocaleString('pt-BR', {
-        style: 'currency',
-        currency: 'BRL',
-    });
-};
 
 export function AssinaturasPage() {
     const [signatureStorage, setSignatureStorage] = useState<Signature[]>([]);

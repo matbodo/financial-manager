@@ -1,16 +1,10 @@
-import type { Expense, PaginatedResponse, PaginationMeta } from '../../types';
 import API from '../../services/api';
 import React, { useState, useEffect, useCallback } from 'react';
 import { ConfirmDialog } from '../../molecules/confirmDialog';
+import { formatCurrency } from '../../utils/formatCurrency';
 import { FaTrash, FaArrowLeft } from 'react-icons/fa';
 import { useNavigate } from 'react-router-dom';
-
-const formatCurrency = (value: number | string) => {
-    return Number(value).toLocaleString('pt-BR', {
-        style: 'currency',
-        currency: 'BRL',
-    });
-};
+import type { Expense, PaginatedResponse, PaginationMeta } from '../../types';
 
 const formatDate = (date?: string | null) => {
     if (!date) return '--/--/----';

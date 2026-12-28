@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { FaCheck, FaSignOutAlt } from 'react-icons/fa';
 import { notifyApiError } from '../../utils/toastError'; // ajuste o nível de pasta se necessário
 import { ConfirmDialog } from '../../molecules/confirmDialog';
+import { formatCurrency } from '../../utils/formatCurrency';
 
 export function HomePage() {
     const navigate = useNavigate();
@@ -17,16 +18,9 @@ export function HomePage() {
         totalGeral: 0,
     });
 
-    const formatCurrency = (value: number) => {
-        return Number(value).toLocaleString('pt-BR', {
-            style: 'currency',
-            currency: 'BRL',
-        });
-    };
-
     const userStorage =
         localStorage.getItem('user') || sessionStorage.getItem('user');
-    const user = userStorage ? JSON.parse(userStorage) : null;
+    const hasUser = Boolean(userStorage);
 
     const handleIncomeChange = async () => {
         try {
@@ -64,9 +58,9 @@ export function HomePage() {
     }
 };
 
-    const handleOpenLogout = () => [
+    const handleOpenLogout = () => {
         setLogoutDialogOpen(true)
-    ]
+    }
 
     const handleCancelLogout = () => {
         setLogoutDialogOpen(false);
@@ -74,7 +68,7 @@ export function HomePage() {
 
     useEffect(() => {
         async function totalResponse() {
-            if (!user) return;
+            if (!hasUser) return;
 
             const response = await API.get(`/resumo`);
             setTotal(response.data);
@@ -82,7 +76,7 @@ export function HomePage() {
         }
 
         totalResponse();
-    }, [user]);
+    }, [hasUser]);
 
     return (
         <>
@@ -124,7 +118,7 @@ export function HomePage() {
                             <div className="mt-4 flex h-14 items-center rounded-xl border border-emerald-500 bg-emerald-950 px-4">
                                 <span
                                     className="text-2xl font-bold text-emerald-500">
-                                    {formatCurrency(income ? income - total.totalGeral : 0)}
+                                    {formatCurrency(income ? Number(income) - total.totalGeral : 0)}
                                 </span>
                             </div>
                         </div>
