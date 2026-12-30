@@ -7,6 +7,11 @@ import { notifyApiError } from '../../utils/toastError';
 import { ConfirmDialog } from '../../molecules/confirmDialog';
 import { formatCurrency } from '../../utils/formatCurrency';
 import { Skeleton } from '../../components/Skeleton';
+import {
+    formatCurrencyInput,
+    parseCurrencyInput,
+    numberToCurrencyInput,
+} from '../../utils/currencyMask';
 
 export function HomePage() {
     const navigate = useNavigate();
@@ -30,10 +35,9 @@ export function HomePage() {
         setIsSavingIncome(true);
         try {
             const response = await API.patch(`/usuarios/renda`, {
-                income: Number(income),
+                income: parseCurrencyInput(income),
             });
-
-            setIncome(String(response.data.income));
+            setIncome(numberToCurrencyInput(response.data.income));
             toast.success('Renda atualizada com sucesso!');
         } catch (error) {
             notifyApiError(error, 'Erro ao atualizar a renda.');
@@ -79,7 +83,7 @@ export function HomePage() {
             try {
                 const response = await API.get(`/resumo`);
                 setTotal(response.data);
-                setIncome(String(response.data.income));
+                setIncome(numberToCurrencyInput(response.data.income));
             } catch (error) {
                 notifyApiError(error, 'Erro ao carregar o resumo.');
             } finally {
@@ -104,10 +108,12 @@ export function HomePage() {
                             ) : (
                                 <div className="relative mt-4">
                                     <input
-                                        type="number"
+                                        type="text"
+                                        inputMode="numeric"
+                                        placeholder="R$ 0,00"
                                         value={income}
                                         disabled={isSavingIncome}
-                                        onChange={(e) => setIncome(e.target.value)}
+                                        onChange={(e) => setIncome(formatCurrencyInput(e.target.value))}
                                         className="h-14 w-full rounded-xl border border-emerald-700 bg-emerald-50 px-4 pr-14 text-2xl font-bold text-emerald-700 transition placeholder:text-gray-400 focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-100 disabled:opacity-60"
                                     />
 
@@ -148,7 +154,7 @@ export function HomePage() {
                                     <Skeleton className="h-7 w-32 bg-emerald-500/30" />
                                 ) : (
                                     <span className="text-2xl font-bold text-emerald-500">
-                                        {formatCurrency(income ? Number(income) - total.totalGeral : 0)}
+                                        {formatCurrency(income ? parseCurrencyInput(income) - total.totalGeral : 0)}
                                     </span>
                                 )}
                             </div>

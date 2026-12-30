@@ -1,6 +1,7 @@
-import { useForm } from 'react-hook-form';
+import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { signatureSchema, type SignatureFormData } from '../../schemas/signature.schema';
+import { parseCurrencyInput } from '../../utils/currencyMask';
 
 interface SignatureFormProps {
     onSave: (data: SignatureFormData) => Promise<void>;
@@ -11,6 +12,7 @@ interface SignatureFormProps {
 export function SignatureForm({ onSave, onCancel, isSaving }: SignatureFormProps) {
     const {
         register,
+        control,
         handleSubmit,
         reset,
         formState: { errors },
@@ -18,7 +20,7 @@ export function SignatureForm({ onSave, onCancel, isSaving }: SignatureFormProps
         resolver: zodResolver(signatureSchema),
         defaultValues: {
             name: '',
-            value: undefined,
+            value: 0,
             billing_day: undefined,
         },
     });
@@ -51,14 +53,30 @@ export function SignatureForm({ onSave, onCancel, isSaving }: SignatureFormProps
                 </div>
 
                 <div>
-                    <input
-                        type="number"
-                        step="0.01"
-                        min="0.01"
-                        placeholder="Valor mensal"
-                        disabled={isSaving}
-                        {...register('value')}
-                        className="h-12 w-full rounded-xl border border-emerald-700 bg-gray-50 px-4 text-gray-900 placeholder:text-gray-400 transition focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-100 disabled:opacity-60"
+                    <Controller
+                        name="value"
+                        control={control}
+                        render={({ field }) => (
+                            <input
+                                type="text"
+                                inputMode="numeric"
+                                placeholder="R$ 0,00"
+                                disabled={isSaving}
+                                value={
+                                    field.value
+                                        ? field.value.toLocaleString('pt-BR', {
+                                              style: 'currency',
+                                              currency: 'BRL',
+                                          })
+                                        : ''
+                                }
+                                onChange={(e) => {
+                                    const numeric = parseCurrencyInput(e.target.value);
+                                    field.onChange(numeric);
+                                }}
+                                className="h-12 w-full rounded-xl border border-emerald-700 bg-gray-50 px-4 text-gray-900 placeholder:text-gray-400 transition focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-100 disabled:opacity-60"
+                            />
+                        )}
                     />
                     {errors.value && (
                         <p className="mt-1.5 text-xs font-medium text-red-600">
