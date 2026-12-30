@@ -10,6 +10,7 @@ export default defineConfig({
         manualChunks: {
           vendor: ["react", "react-dom", "react-router-dom"],
           forms: ["react-hook-form", "@hookform/resolvers", "zod"],
+          charts: ["recharts"],
         },
       },
     },

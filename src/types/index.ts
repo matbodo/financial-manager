@@ -136,3 +136,70 @@ export interface Budget {
   category?: Category;
   created_at?: string | null;
 }
+
+export interface CategoryExpenseSummary {
+  categoryId: number | null;
+  categoryName: string;
+  color: string;
+  total: number;
+  count: number;
+  percentageOfTotal: number;
+}
+
+export interface AnalyticalSummary {
+  period: {
+    month: number;
+    year: number;
+  };
+  totals: {
+    expenses: number;
+    investments: number;
+    activeSubscriptions: number;
+    activeSubscriptionsCount: number;
+    investmentRate: number;
+  };
+  comparison: {
+    previousMonth: {
+      month: number;
+      year: number;
+    };
+    previousMonthExpenses: number;
+    expenseVariationPercentage: number;
+  };
+  budgetsOverview: {
+    totalPlanned: number;
+    remainingOverall: number;
+  };
+  expensesByCategory: CategoryExpenseSummary[];
+}
+
+export interface CategoryChartSlice {
+  categoryId: number | null;
+  name: string;
+  value: number;
+  color: string;
+  percentage: number;
+  count: number;
+}
+
+export interface CategoriesSummaryResponse {
+  total: number;
+  slicesCount: number;
+  data: CategoryChartSlice[];
+}
+
+export interface EvolutionPoint {
+  month: number;
+  year: number;
+  label: string;
+  invested: number;
+  expenses: number;
+  accumulatedPatrimony: number;
+}
+
+export interface EvolutionSummaryResponse {
+  initialPatrimony: number;
+  currentPatrimony: number;
+  periodGrowth: number;
+  data: EvolutionPoint[];
+}

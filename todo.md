@@ -31,13 +31,13 @@ Este documento detalha o plano de ação técnico para o **Financial Manager** (
   - [x] Chamar `POST /logout` enviando `{ refreshToken }` antes de limpar o storage ao sair do sistema.
 
 - **Recuperação de Senha**
-  - [X] Criar página `/forgot-password` conectada a `POST /forgot-password` e vincular o link _"Esqueci minha senha"_ da tela de login.
-  - [X] Criar página `/reset-password` lendo `?token=...` da URL e enviando `{ token, password }` para `POST /reset-password`.
+  - [x] Criar página `/forgot-password` conectada a `POST /forgot-password` e vincular o link _"Esqueci minha senha"_ da tela de login.
+  - [x] Criar página `/reset-password` lendo `?token=...` da URL e enviando `{ token, password }` para `POST /reset-password`.
 
 - **Notificações (Toasts), Loaders e Validação**
-  - [ ] Integrar biblioteca de toasts (`sonner` ou `react-hot-toast`) exibindo mensagens de sucesso e o `message` / `errors` retornados pela API.
-  - [ ] Adicionar estados de `loading` nos botões de submit e _Skeleton Screens_ nas listagens e cards.
-  - [ ] Integrar `React Hook Form` + `Zod` alinhados aos schemas do backend (`loginSchema`, `registerSchema`, `createExpenseSchema`, `createSignatureSchema`, `createInvestimentSchema`) com máscaras de moeda (`R$`) e data (`DD/MM/AAAA`).
+  - [x] Integrar biblioteca de toasts (`sonner` ou `react-hot-toast`) exibindo mensagens de sucesso e o `message` / `errors` retornados pela API.
+  - [x] Adicionar estados de `loading` nos botões de submit e _Skeleton Screens_ nas listagens e cards.
+  - [x] Integrar `React Hook Form` + `Zod` alinhados aos schemas do backend (`loginSchema`, `registerSchema`, `createExpenseSchema`, `createSignatureSchema`, `createInvestimentSchema`) com máscaras de moeda (`R$`) e data (`DD/MM/AAAA`).
 
 ---
 
