@@ -1,8 +1,11 @@
-import React, { useState } from 'react';
-import API from '../services/api';
-import { FaUser, FaLock, FaMailBulk, FaExclamationTriangle } from 'react-icons/fa';
+import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { FaUser, FaLock, FaMailBulk, FaExclamationTriangle } from 'react-icons/fa';
+import API from '../services/api';
 import { notifyApiError } from '../utils/toastError';
+import { registerSchema, type RegisterFormData } from '../schemas/auth.schema';
 import type { User } from '../types';
 
 interface AuthResponse {
@@ -12,21 +15,20 @@ interface AuthResponse {
 }
 
 export function RegisterPage() {
-    const [name, setName] = useState('');
-    const [email, setEmail] = useState('');
-    const [password, setPassword] = useState('');
     const [rememberMe, setRememberMe] = useState(false);
     const navigate = useNavigate();
 
-    const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-        e.preventDefault();
+    const {
+        register,
+        handleSubmit,
+        formState: { errors, isSubmitting },
+    } = useForm<RegisterFormData>({
+        resolver: zodResolver(registerSchema),
+    });
 
+    const onSubmit = async (data: RegisterFormData) => {
         try {
-            const response = await API.post<AuthResponse>('/register', {
-                name,
-                email,
-                password,
-            });
+            const response = await API.post<AuthResponse>('/register', data);
 
             const { token, refreshToken, user } = response.data;
             const storage = rememberMe ? localStorage : sessionStorage;
@@ -52,7 +54,7 @@ export function RegisterPage() {
     return (
         <div className="flex min-h-screen w-full items-center justify-center bg-emerald-950 px-4 py-10">
             <div className="w-full max-w-md rounded-2xl border border-gray-200 bg-white p-8 shadow-sm">
-                <form onSubmit={handleSubmit} className="space-y-6">
+                <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-6">
                     <div className="space-y-2 text-center">
                         <h1 className="text-3xl font-bold tracking-tight text-gray-950">Registre-se</h1>
                     </div>
@@ -66,37 +68,58 @@ export function RegisterPage() {
                         </p>
                     </div>
 
-                    <div className="relative">
-                        <input
-                            type="text"
-                            placeholder="Nome"
-                            value={name}
-                            className="h-12 w-full rounded-xl border border-gray-200 bg-gray-50 px-4 pr-11 text-gray-900 placeholder:text-gray-400 transition focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-100"
-                            onChange={(e) => setName(e.target.value)}
-                        />
-                        <FaUser className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-gray-400" />
+                    <div>
+                        <div className="relative">
+                            <input
+                                type="text"
+                                placeholder="Nome"
+                                disabled={isSubmitting}
+                                {...register('name')}
+                                className="h-12 w-full rounded-xl border border-gray-200 bg-gray-50 px-4 pr-11 text-gray-900 placeholder:text-gray-400 transition focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-100 disabled:opacity-60"
+                            />
+                            <FaUser className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-gray-400" />
+                        </div>
+                        {errors.name && (
+                            <p className="mt-1.5 text-xs font-medium text-red-600">
+                                {errors.name.message}
+                            </p>
+                        )}
                     </div>
 
-                    <div className="relative">
-                        <input
-                            type="email"
-                            placeholder="Email"
-                            value={email}
-                            className="h-12 w-full rounded-xl border border-gray-200 bg-gray-50 px-4 pr-11 text-gray-900 placeholder:text-gray-400 transition focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-100"
-                            onChange={(e) => setEmail(e.target.value)}
-                        />
-                        <FaMailBulk className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-gray-400" />
+                    <div>
+                        <div className="relative">
+                            <input
+                                type="email"
+                                placeholder="Email"
+                                disabled={isSubmitting}
+                                {...register('email')}
+                                className="h-12 w-full rounded-xl border border-gray-200 bg-gray-50 px-4 pr-11 text-gray-900 placeholder:text-gray-400 transition focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-100 disabled:opacity-60"
+                            />
+                            <FaMailBulk className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-gray-400" />
+                        </div>
+                        {errors.email && (
+                            <p className="mt-1.5 text-xs font-medium text-red-600">
+                                {errors.email.message}
+                            </p>
+                        )}
                     </div>
 
-                    <div className="relative">
-                        <input
-                            type="password"
-                            placeholder="Senha"
-                            value={password}
-                            className="h-12 w-full rounded-xl border border-gray-200 bg-gray-50 px-4 pr-11 text-gray-900 placeholder:text-gray-400 transition focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-100"
-                            onChange={(e) => setPassword(e.target.value)}
-                        />
-                        <FaLock className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-gray-400" />
+                    <div>
+                        <div className="relative">
+                            <input
+                                type="password"
+                                placeholder="Senha"
+                                disabled={isSubmitting}
+                                {...register('password')}
+                                className="h-12 w-full rounded-xl border border-gray-200 bg-gray-50 px-4 pr-11 text-gray-900 placeholder:text-gray-400 transition focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-100 disabled:opacity-60"
+                            />
+                            <FaLock className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-gray-400" />
+                        </div>
+                        {errors.password && (
+                            <p className="mt-1.5 text-xs font-medium text-red-600">
+                                {errors.password.message}
+                            </p>
+                        )}
                     </div>
 
                     <div className="flex flex-col gap-3 text-sm text-gray-600 sm:flex-row sm:items-center sm:justify-between">
@@ -112,10 +135,11 @@ export function RegisterPage() {
                     </div>
 
                     <button
-                        className="h-12 w-full rounded-xl bg-emerald-600 px-5 text-base font-semibold text-white shadow-sm transition hover:bg-emerald-700 active:scale-[0.99]"
+                        className="h-12 w-full rounded-xl bg-emerald-600 px-5 text-base font-semibold text-white shadow-sm transition hover:bg-emerald-700 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-70"
                         type="submit"
+                        disabled={isSubmitting}
                     >
-                        Registre-se
+                        {isSubmitting ? 'Registrando...' : 'Registre-se'}
                     </button>
 
                     <div className="text-center text-sm text-gray-600">

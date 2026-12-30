@@ -16,12 +16,19 @@ export const loginSchema = z.object({
 export const forgotPasswordSchema = z.object({
   email: z.string().trim().email("Formato de e-mail inválido"),
 });
-
-export const resetPasswordSchema = z.object({
-  password: z.string().min(6, "A nova senha deve ter pelo menos 6 caracteres"),
-});
+export const resetPasswordSchema = z
+  .object({
+    password: z
+      .string()
+      .min(6, "A nova senha deve ter pelo menos 6 caracteres"),
+    confirmPassword: z.string().min(1, "Confirme a nova senha"),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    message: "As senhas não coincidem.",
+    path: ["confirmPassword"],
+  });
 
 export type RegisterFormData = z.infer<typeof registerSchema>;
 export type LoginFormData = z.infer<typeof loginSchema>;
-export type ForgotPasswordFormData = z.infer<typeof forgotPasswordSchema>;
+export type ResetPasswordFormData = z.infer<typeof resetPasswordSchema>;
 export type ResetPasswordFormData = z.infer<typeof resetPasswordSchema>;

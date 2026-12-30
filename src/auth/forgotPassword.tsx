@@ -1,36 +1,46 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
+import axios from 'axios';
 import { Link } from 'react-router-dom';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
 import { FaEnvelope, FaArrowLeft, FaCheckCircle } from 'react-icons/fa';
+import { toast } from 'sonner';
 import API from '../services/api';
+import {
+    forgotPasswordSchema,
+    type ForgotPasswordFormData,
+} from '../schemas/auth.schema';
 
 export function ForgotPasswordPage() {
-    const [email, setEmail] = useState('');
-    const [isLoading, setIsLoading] = useState(false);
     const [sent, setSent] = useState(false);
+    const [sentEmail, setSentEmail] = useState('');
     const [errorMessage, setErrorMessage] = useState('');
 
-    const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-        e.preventDefault();
+    const {
+        register,
+        handleSubmit,
+        formState: { errors, isSubmitting },
+    } = useForm<ForgotPasswordFormData>({
+        resolver: zodResolver(forgotPasswordSchema),
+    });
+
+    const onSubmit = async (data: ForgotPasswordFormData) => {
         setErrorMessage('');
 
-        if (!email.trim()) {
-            setErrorMessage('Informe seu e-mail.');
-            return;
-        }
-
         try {
-            setIsLoading(true);
-            await API.post('/forgot-password', { email: email.trim() });
+            await API.post('/forgot-password', { email: data.email });
+            setSentEmail(data.email);
             setSent(true);
+            toast.success('Solicitação enviada! Verifique seu e-mail.');
         } catch (error: unknown) {
-            if (axios.isAxiosError(error)) {
-                setErrorMessage(
-                error?.response?.data?.message ||
-                    'Não foi possível enviar o e-mail de recuperação. Tente novamente.'
-            );
-            }
-        } finally {
-            setIsLoading(false);
+            const fallback =
+                'Não foi possível enviar o e-mail de recuperação. Tente novamente.';
+            const message = axios.isAxiosError(error)
+                ? error.response?.data?.message || fallback
+                : fallback;
+
+            setErrorMessage(message);
+            toast.error(message);
         }
     };
 
@@ -43,7 +53,7 @@ export function ForgotPasswordPage() {
                         <div className="space-y-2">
                             <h1 className="text-2xl font-bold text-gray-950">Verifique seu e-mail</h1>
                             <p className="text-sm text-gray-600">
-                                Se o endereço <strong>{email}</strong> estiver cadastrado, enviaremos um link para redefinir sua senha.
+                                Se o endereço <strong>{sentEmail}</strong> estiver cadastrado, enviaremos um link para redefinir sua senha.
                             </p>
                         </div>
                         <Link
@@ -54,7 +64,7 @@ export function ForgotPasswordPage() {
                         </Link>
                     </div>
                 ) : (
-                    <form onSubmit={handleSubmit} className="space-y-6">
+                    <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-6">
                         <div className="space-y-2 text-center">
                             <h1 className="text-3xl font-bold tracking-tight text-gray-950">Recuperar senha</h1>
                             <p className="text-sm text-gray-600">
@@ -68,23 +78,30 @@ export function ForgotPasswordPage() {
                             </div>
                         )}
 
-                        <div className="relative">
-                            <input
-                                type="email"
-                                placeholder="E-mail"
-                                value={email}
-                                onChange={(e) => setEmail(e.target.value)}
-                                className="h-12 w-full rounded-xl border border-gray-200 bg-gray-50 px-4 pr-11 text-gray-900 placeholder:text-gray-400 transition focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-100"
-                            />
-                            <FaEnvelope className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-gray-400" />
+                        <div>
+                            <div className="relative">
+                                <input
+                                    type="email"
+                                    placeholder="E-mail"
+                                    disabled={isSubmitting}
+                                    {...register('email')}
+                                    className="h-12 w-full rounded-xl border border-gray-200 bg-gray-50 px-4 pr-11 text-gray-900 placeholder:text-gray-400 transition focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-100 disabled:opacity-60"
+                                />
+                                <FaEnvelope className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-gray-400" />
+                            </div>
+                            {errors.email && (
+                                <p className="mt-1.5 text-xs font-medium text-red-600">
+                                    {errors.email.message}
+                                </p>
+                            )}
                         </div>
 
                         <button
                             type="submit"
-                            disabled={isLoading}
-                            className="h-12 w-full rounded-xl bg-emerald-600 px-5 text-base font-semibold text-white shadow-sm transition hover:bg-emerald-700 active:scale-[0.99] disabled:opacity-60"
+                            disabled={isSubmitting}
+                            className="h-12 w-full rounded-xl bg-emerald-600 px-5 text-base font-semibold text-white shadow-sm transition hover:bg-emerald-700 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
                         >
-                            {isLoading ? 'Enviando...' : 'Enviar link de recuperação'}
+                            {isSubmitting ? 'Enviando...' : 'Enviar link de recuperação'}
                         </button>
 
                         <div className="text-center text-sm text-gray-600">
