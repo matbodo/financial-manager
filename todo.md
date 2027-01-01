@@ -65,8 +65,8 @@ Este documento detalha o plano de ação técnico para o **Financial Manager** (
 > **Objetivo:** Expor na interface toda a arquitetura bancária já implementada nas Fases 5 e 6 do backend.
 
 - **Gestão de Contas (`Account`)**
-  - [ ] Criar página/seção `/contas` (`GET`, `POST`, `PUT`, `DELETE /contas`) exibindo o saldo consolidado (`totalBalance`) e os cards por tipo (`CHECKING`, `SAVINGS`, `WALLET`, `INVESTMENT`) com cor personalizada.
-  - [ ] Adicionar seletor opcional de **Conta (`account_id`)** nos formulários de Gastos, Investimentos e Assinaturas (refletindo o impacto automático no saldo).
+  - [x] Criar página/seção `/contas` (`GET`, `POST`, `PUT`, `DELETE /contas`) exibindo o saldo consolidado (`totalBalance`) e os cards por tipo (`CHECKING`, `SAVINGS`, `WALLET`, `INVESTMENT`) com cor personalizada.
+  - [x] Adicionar seletor opcional de **Conta (`account_id`)** nos formulários de Gastos, Investimentos e Assinaturas (refletindo o impacto automático no saldo).
 
 - **Gestão de Cartões de Crédito (`CreditCard`)**
   - [ ] Criar página `/cartoes` (`GET`, `POST`, `PUT`, `DELETE /cartoes`) com cadastro de nome, limite, `closing_day` (1–31), `due_day` (1–31), cor hexadecimal e conta vinculada opcional (`account_id`).
