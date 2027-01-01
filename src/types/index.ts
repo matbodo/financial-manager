@@ -203,3 +203,18 @@ export interface EvolutionSummaryResponse {
   periodGrowth: number;
   data: EvolutionPoint[];
 }
+
+export type AccountType = "CHECKING" | "SAVINGS" | "WALLET" | "INVESTMENT";
+
+export interface Account {
+  id: number;
+  name: string;
+  type: AccountType;
+  balance: number;
+  color: string;
+}
+
+export interface AccountsResponse {
+  totalBalance: number;
+  accounts: Account[];
+}

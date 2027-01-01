@@ -53,9 +53,9 @@ export function HomePage() {
     const [evolution, setEvolution] = useState<EvolutionSummaryResponse | null>(null);
     const [isLoadingCharts, setIsLoadingCharts] = useState(true);
     const [total, setTotal] = useState({
-        assinaturas: 0,
-        gastos: 0,
-        investimentos: 0,
+        signature: 0,
+        expenses: 0,
+        investments: 0,
         totalGeral: 0,
     });
 

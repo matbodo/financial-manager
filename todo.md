@@ -46,17 +46,17 @@ Este documento detalha o plano de ação técnico para o **Financial Manager** (
 > **Objetivo:** Consumir os endpoints consolidados de inteligência financeira do backend.
 
 - **Filtro Global de Período**
-  - [ ] Adicionar seletor de **Mês / Ano** no topo da `HomePage` sincronizado com as requisições do dashboard.
+  - [x] Adicionar seletor de **Mês / Ano** no topo da `HomePage` sincronizado com as requisições do dashboard.
 
 - **Cards de Resumo Analítico (`GET /resumo/analitico`)**
-  - [ ] Exibir **Taxa de Investimento** (`totals.investmentRate` em `%`).
-  - [ ] Exibir **Variação de Gastos vs. Mês Anterior** (`comparison.expenseVariationPercentage` com indicador verde/vermelho).
-  - [ ] Exibir card de **Assinaturas Ativas** (`totals.activeSubscriptions` e `totals.activeSubscriptionsCount`).
-  - [ ] Exibir barra de **Orçamento Planejado vs. Realizado** (`budgetsOverview.totalPlanned` e `budgetsOverview.remainingOverall`).
+  - [x] Exibir **Taxa de Investimento** (`totals.investmentRate` em `%`).
+  - [x] Exibir **Variação de Gastos vs. Mês Anterior** (`comparison.expenseVariationPercentage` com indicador verde/vermelho).
+  - [x] Exibir card de **Assinaturas Ativas** (`totals.activeSubscriptions` e `totals.activeSubscriptionsCount`).
+  - [x] Exibir barra de **Orçamento Planejado vs. Realizado** (`budgetsOverview.totalPlanned` e `budgetsOverview.remainingOverall`).
 
 - **Gráficos Interativos (`Recharts`)**
-  - [ ] **Gráfico de Rosca (`GET /resumo/categorias`):** Distribuição de gastos por categoria usando `name`, `value`, `color` e `percentage`.
-  - [ ] **Gráfico de Evolução 6 Meses (`GET /resumo/evolucao`):** Comparativo mensal de `invested` vs. `expenses` e linha de `accumulatedPatrimony`.
+  - [x] **Gráfico de Rosca (`GET /resumo/categorias`):** Distribuição de gastos por categoria usando `name`, `value`, `color` e `percentage`.
+  - [x] **Gráfico de Evolução 6 Meses (`GET /resumo/evolucao`):** Comparativo mensal de `invested` vs. `expenses` e linha de `accumulatedPatrimony`.
 
 ---
 

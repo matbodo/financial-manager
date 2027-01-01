@@ -1,7 +1,10 @@
+import { useState, useEffect } from 'react';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { signatureSchema, type SignatureFormData } from '../../schemas/signature.schema';
 import { parseCurrencyInput } from '../../utils/currencyMask';
+import API from '../../services/api';
+import type { Account, AccountsResponse } from '../../types';
 
 interface SignatureFormProps {
     onSave: (data: SignatureFormData) => Promise<void>;
@@ -10,6 +13,8 @@ interface SignatureFormProps {
 }
 
 export function SignatureForm({ onSave, onCancel, isSaving }: SignatureFormProps) {
+    const [accounts, setAccounts] = useState<Account[]>([]);
+
     const {
         register,
         control,
@@ -22,8 +27,15 @@ export function SignatureForm({ onSave, onCancel, isSaving }: SignatureFormProps
             name: '',
             value: 0,
             billing_day: undefined,
+            account_id: null,
         },
     });
+
+    useEffect(() => {
+        API.get<AccountsResponse>('/contas')
+            .then((res) => setAccounts(res.data.accounts ?? []))
+            .catch(() => setAccounts([]));
+    }, []);
 
     const onSubmit = async (data: SignatureFormData) => {
         await onSave(data);
@@ -100,6 +112,24 @@ export function SignatureForm({ onSave, onCancel, isSaving }: SignatureFormProps
                             {errors.billing_day.message}
                         </p>
                     )}
+                </div>
+
+                <div>
+                    <select
+                        disabled={isSaving}
+                        {...register('account_id', {
+                            setValueAs: (value) =>
+                                value === '' || value == null ? null : Number(value),
+                        })}
+                        className="h-12 w-full rounded-xl border border-emerald-700 bg-gray-50 px-4 text-gray-900 transition focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-100 disabled:opacity-60"
+                    >
+                        <option value="">Nenhuma conta (opcional)</option>
+                        {accounts.map((account) => (
+                            <option key={account.id} value={account.id}>
+                                {account.name}
+                            </option>
+                        ))}
+                    </select>
                 </div>
 
                 <button

@@ -1,7 +1,10 @@
+import { useState, useEffect } from 'react';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { investmentSchema, type InvestmentFormData } from '../../schemas/investment.schema';
 import { parseCurrencyInput } from '../../utils/currencyMask';
+import API from '../../services/api';
+import type { Account, AccountsResponse } from '../../types';
 
 interface InvestmentFormProps {
     onSave: (data: InvestmentFormData) => Promise<void>;
@@ -10,6 +13,8 @@ interface InvestmentFormProps {
 }
 
 export function InvestmentForm({ onSave, onCancel, isSaving }: InvestmentFormProps) {
+    const [accounts, setAccounts] = useState<Account[]>([]);
+
     const {
         register,
         control,
@@ -21,8 +26,15 @@ export function InvestmentForm({ onSave, onCancel, isSaving }: InvestmentFormPro
         defaultValues: {
             name: '',
             value: 0,
+            account_id: null,
         },
     });
+
+    useEffect(() => {
+        API.get<AccountsResponse>('/contas')
+            .then((res) => setAccounts(res.data.accounts ?? []))
+            .catch(() => setAccounts([]));
+    }, []);
 
     const onSubmit = async (data: InvestmentFormData) => {
         await onSave(data);
@@ -82,6 +94,24 @@ export function InvestmentForm({ onSave, onCancel, isSaving }: InvestmentFormPro
                             {errors.value.message}
                         </p>
                     )}
+                </div>
+
+                <div>
+                    <select
+                        disabled={isSaving}
+                        {...register('account_id', {
+                            setValueAs: (value) =>
+                                value === '' || value == null ? null : Number(value),
+                        })}
+                        className="h-12 w-full rounded-xl border border-emerald-700 bg-gray-50 px-4 text-gray-900 transition focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-100 disabled:opacity-60"
+                    >
+                        <option value="">Nenhuma conta (opcional)</option>
+                        {accounts.map((account) => (
+                            <option key={account.id} value={account.id}>
+                                {account.name}
+                            </option>
+                        ))}
+                    </select>
                 </div>
 
                 <button
